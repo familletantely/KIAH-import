@@ -3049,7 +3049,10 @@ body{
       <div class="orders-inner-tabs"><button id="ordersTabBtn" class="active" onclick="switchOrdersView('orders')">📦 Commandes</button><button id="dispatchTabBtn" onclick="switchOrdersView('dispatch')">↗ Dispatch / Suivi</button></div>
       <div id="orderViewCommands">
       <div class="card">
-        <div class="orders-toolbar"><input id="orderSearch" placeholder="⌕  Nom ou numéro de suivi" oninput="renderOrders()"><select id="orderModeFilter" onchange="renderOrders()"><option value="">Tous les modes d’envoi</option><option value="SEA">Bateau (SEA)</option><option value="AIR">Avion (AIR)</option><option value="EXP">Express (EXP)</option></select><select id="orderStatusFilter" onchange="renderOrders()"><option value="">Tous les statuts</option><option value="depot">Au dépôt</option><option value="transit">En transit</option><option value="pay">À payer</option></select><select id="orderSortFilter" onchange="renderOrders()"><option value="date">Trier : date / alerte</option><option value="mode">Trier : mode d’envoi</option></select></div>
+        <button type="button" id="orderFiltersToggle" class="order-filters-toggle" aria-expanded="false" onclick="toggleOrderFilters()">⌕ Recherche & filtres <span>＋</span></button>
+        <div id="orderFiltersPanel" class="order-filters-panel" hidden>
+          <div class="orders-toolbar"><input id="orderSearch" placeholder="⌕  Nom ou numéro de suivi" oninput="renderOrders()"><select id="orderModeFilter" onchange="renderOrders()"><option value="">Tous les modes d’envoi</option><option value="SEA">Bateau (SEA)</option><option value="AIR">Avion (AIR)</option><option value="EXP">Express (EXP)</option></select><select id="orderStatusFilter" onchange="renderOrders()"><option value="">Tous les statuts</option><option value="depot">Au dépôt</option><option value="transit">En transit</option><option value="pay">À payer</option></select><select id="orderSortFilter" onchange="renderOrders()"><option value="date">Trier : date / alerte</option><option value="mode">Trier : mode d’envoi</option></select></div>
+        </div>
         <div class="order-mode-counts" id="orderModeCounts"></div>
       </div>
       <div class="card orders-list-card"><div class="card-title-row"><h2 id="ordersListTitle">Toutes les commandes</h2><div class="order-list-tools"><button id="clearOrderAlertBtn" class="all-orders-return" style="display:none" onclick="clearOrderAlerts()">← Toutes les commandes</button><div class="order-view-switch"><button class="active" data-view="list" onclick="setOrderViewStyle(this.dataset.view)">☷ Liste</button><button data-view="cards" onclick="setOrderViewStyle(this.dataset.view)">▦ Cartes</button></div><span class="count" id="ordersCount"></span></div></div><div id="ordersList"></div></div>
@@ -4323,6 +4326,7 @@ window.downloadCurrentExpedition = function(){
   });
 }
 function orderEsc(value){ return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+window.toggleOrderFilters=function(){const panel=document.getElementById("orderFiltersPanel");const btn=document.getElementById("orderFiltersToggle");if(!panel||!btn)return;const opening=panel.hidden;panel.hidden=!opening;btn.setAttribute("aria-expanded",String(opening));btn.querySelector("span").textContent=opening?"−":"＋";};
 function visibleOrders(){ return Object.entries(allOrders).map(([id,o])=>({...o,id})).filter(o=>selectedUserKey==="GLOBAL"||o.userKey===selectedUserKey); }
 function orderIsLate(o,anchor,days=7){ if(!anchor)return false; let d=new Date(`${anchor}T00:00:00`); let now=new Date(); now.setHours(0,0,0,0); return Math.floor((now-d)/86400000)>=days; }
 function hasRefAlert(o){return ["AIR","EXP"].includes(o.mode)&&!(o.tracking||"").trim()&&orderIsLate(o,o.orderDate,2)}
@@ -4498,6 +4502,11 @@ body{background:#f2f4f6!important;color:#172b43!important;font-family:Inter,"Seg
     object-fit:cover!important;
   }
 }
+
+.order-filters-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 15px;border:1px solid #dfe6ec;border-radius:12px;background:#f8fafc;color:#173e63;font-weight:800;font-size:13px;cursor:pointer;margin-bottom:0}
+.order-filters-toggle span{font-size:18px;line-height:1}
+.order-filters-panel{padding-top:12px}
+.order-filters-panel[hidden]{display:none!important}
 </style>
 </body>
 </html>
@@ -4509,5 +4518,3 @@ body{background:#f2f4f6!important;color:#172b43!important;font-family:Inter,"Seg
 
 
 
-
-  
