@@ -3049,8 +3049,8 @@ body{
       <div class="orders-inner-tabs"><button id="ordersTabBtn" class="active" onclick="switchOrdersView('orders')">📦 Commandes</button><button id="dispatchTabBtn" onclick="switchOrdersView('dispatch')">↗ Dispatch / Suivi</button></div>
       <div id="orderViewCommands">
       <div class="card">
-        <div class="orders-search-row"><input id="orderSearch" placeholder="⌕  Nom ou numéro de suivi" oninput="renderOrders()"><button type="button" class="order-filter-toggle" id="orderFilterToggle" aria-expanded="false" onclick="toggleOrderFilters()">☷ Filtres <span>⌄</span></button></div>
-        <div class="order-filters-panel" id="orderFiltersPanel" hidden><div class="orders-toolbar"><select id="orderModeFilter" onchange="renderOrders()"><option value="">Tous les modes d’envoi</option><option value="SEA">Bateau (SEA)</option><option value="AIR">Avion (AIR)</option><option value="EXP">Express (EXP)</option></select><select id="orderStatusFilter" onchange="renderOrders()"><option value="">Tous les statuts</option><option value="depot">Au dépôt</option><option value="transit">En transit</option><option value="pay">À payer</option></select><select id="orderSortFilter" onchange="renderOrders()"><option value="date">Trier : date / alerte</option><option value="mode">Trier : mode d’envoi</option></select></div><div class="order-mode-counts" id="orderModeCounts"></div></div>
+        <div class="orders-toolbar"><input id="orderSearch" placeholder="⌕  Nom ou numéro de suivi" oninput="renderOrders()"><select id="orderModeFilter" onchange="renderOrders()"><option value="">Tous les modes d’envoi</option><option value="SEA">Bateau (SEA)</option><option value="AIR">Avion (AIR)</option><option value="EXP">Express (EXP)</option></select><select id="orderStatusFilter" onchange="renderOrders()"><option value="">Tous les statuts</option><option value="depot">Au dépôt</option><option value="transit">En transit</option><option value="pay">À payer</option></select><select id="orderSortFilter" onchange="renderOrders()"><option value="date">Trier : date / alerte</option><option value="mode">Trier : mode d’envoi</option></select></div>
+        <div class="order-mode-counts" id="orderModeCounts"></div>
       </div>
       <div class="card orders-list-card"><div class="card-title-row"><h2 id="ordersListTitle">Toutes les commandes</h2><div class="order-list-tools"><button id="clearOrderAlertBtn" class="all-orders-return" style="display:none" onclick="clearOrderAlerts()">← Toutes les commandes</button><div class="order-view-switch"><button class="active" data-view="list" onclick="setOrderViewStyle(this.dataset.view)">☷ Liste</button><button data-view="cards" onclick="setOrderViewStyle(this.dataset.view)">▦ Cartes</button></div><span class="count" id="ordersCount"></span></div></div><div id="ordersList"></div></div>
       </div>
@@ -3098,8 +3098,27 @@ body{
   </div>
 </div>
 
-<div class="order-modal" id="orderQuickModal" onclick="if(event.target===this)closeOrderQuickView()"><div class="order-form order-quick-form"><div class="card-title-row"><div><span class="orders-eyebrow">DÉTAIL DE LA COMMANDE</span><h2>Commande</h2></div><button type="button" class="secondary" onclick="closeOrderQuickView()">✕</button></div><div id="orderQuickContent"></div></div></div>
-<div class="order-modal" id="orderModal" onclick="if(event.target===this)closeOrderForm()"><form class="order-form" onsubmit="saveOrder(event)"><div class="card-title-row"><div><span class="orders-eyebrow">COMMANDE EXPORT</span><h2 id="orderFormTitle">Nouvelle commande</h2></div><button type="button" class="secondary" onclick="closeOrderForm()">✕</button></div><div class="order-form-grid"><div class="form-section-title order-wide"><b>01</b><span>Article & suivi<small>Les informations principales de ta commande</small></span></div><label>Nom *<input id="orderName" required maxlength="100" placeholder="Nom de la commande"></label><label>Numéro de suivi<input id="orderTracking" placeholder="Ex. SF123456"></label><label class="order-wide">Détail<textarea id="orderDetail" rows="2" placeholder="Description courte"></textarea></label><div class="form-section-title order-wide"><b>02</b><span>Prix & transport<small>Le coût du produit en RMB, le transport calculé depuis Frais</small></span></div><label>Prix (RMB) *<input id="orderPrice" type="number" required min="0" step="1" placeholder="Montant total"></label><label>Mode d’envoi *<select id="orderMode" required onchange="syncOrderMeasureFields()"><option value="">Choisir</option><option>SEA</option><option>AIR</option><option>EXP</option></select></label><label id="orderKgField">Poids (kg)<input id="orderKg" type="number" min="0" step="0.01" placeholder="Facultatif"></label><label id="orderCbmField">Volume (CBM)<input id="orderCbm" type="number" min="0" step="0.01" placeholder="Facultatif"></label><div class="live-order-estimate order-wide" id="liveOrderEstimate">Choisis un mode et ajoute le poids ou le volume pour estimer le transport.</div><label>Montant payé (RMB)<input id="orderPaid" type="number" min="0" step="1" value="0"></label><div class="form-section-title order-wide"><b>03</b><span>Dates & photo<small>Ajoute les dates connues et une photo si tu en as</small></span></div><label>Date de commande<input id="orderDate" type="date" required></label><label>Date d’arrivée au dépôt<input id="orderDepotDate" type="date"></label><label class="order-wide">Photo<input id="orderPhotoFile" type="file" accept="image/*"><span class="order-photo-preview" id="orderPhotoPreview">Aucune photo</span></label></div><div class="order-form-actions"><button type="button" class="secondary" onclick="closeOrderForm()">Annuler</button><button class="primary" type="submit" id="orderSaveBtn">Créer ma commande</button></div></form></div>
+<div class="order-modal" id="orderModal" onclick="if(event.target===this)closeOrderForm()"><form class="order-form" onsubmit="saveOrder(event)"><div class="card-title-row"><div><span class="orders-eyebrow">COMMANDE EXPORT</span><h2 id="orderFormTitle">Nouvelle commande</h2></div><button type="button" class="secondary" onclick="closeOrderForm()">✕</button></div><div class="order-form-grid"><div class="order-form-grid">
+<div class="form-section-title order-wide"><b>01</b><span>Article & suivi<small>Les informations principales de ta commande</small></span></div>
+<label>Nom *<input id="orderName" required maxlength="100" placeholder="Nom de la commande"></label>
+<label>Numéro de suivi<input id="orderTracking" placeholder="Ex. SF123456"></label>
+<label class="order-wide">Détail<textarea id="orderDetail" rows="2" placeholder="Description courte"></textarea></label>
+
+<div class="form-section-title order-wide"><b>02</b><span>Date & photo<small>Ajoute les dates connues et une photo si tu en as</small></span></div>
+<label>Date de commande<input id="orderDate" type="date" required></label>
+<label>Date d’arrivée au dépôt<input id="orderDepotDate" type="date"></label>
+<label class="order-wide">Photo<input id="orderPhotoFile" type="file" accept="image/*"><span class="order-photo-preview" id="orderPhotoPreview">Aucune photo</span></label>
+
+<div class="form-section-title order-wide"><b>03</b><span>Prix & transport<small>Le coût du produit en RMB, le transport calculé depuis Frais</small></span></div>
+<label>Prix (RMB) *<input id="orderPrice" type="number" required min="0" step="1" placeholder="Montant total"></label>
+<label>Mode d’envoi *<select id="orderMode" required onchange="syncOrderMeasureFields()"><option value="">Choisir</option><option>SEA</option><option>AIR</option><option>EXP</option></select></label>
+<label id="orderKgField">Poids (kg)<input id="orderKg" type="number" min="0" step="0.01" placeholder="Facultatif"></label>
+<label id="orderCbmField">Volume (CBM)<input id="orderCbm" type="number" min="0" step="0.01" placeholder="Facultatif"></label>
+<div class="live-order-estimate order-wide" id="liveOrderEstimate">Choisis un mode et ajoute le poids ou le volume pour estimer le transport.</div>
+<label>Montant payé (RMB)<input id="orderPaid" type="number" min="0" step="1" value="0"></label>
+</div><div class="order-form-actions"><button type="button" class="secondary" onclick="closeOrderForm()">Annuler</button><button class="primary" type="submit" id="orderSaveBtn">Créer ma commande</button></div></form></div>
+<div class="order-detail-modal" id="orderDetailsModal" onclick="if(event.target===this)closeOrderDetails()"><section class="order-detail-panel" role="dialog" aria-modal="true" aria-labelledby="orderDetailsTitle"><div class="order-detail-head"><div><span class="orders-eyebrow">DÉTAIL DE LA COMMANDE</span><h2 id="orderDetailsTitle">Commande</h2></div><button class="secondary" onclick="closeOrderDetails()" aria-label="Fermer">✕</button></div><div id="orderDetailsContent"></div></section></div>
+
 
 <div class="modal" id="articleModal">
   <div class="modal-card">
@@ -4313,12 +4332,9 @@ function orderMoney(v){return `¥ ${(Math.round(+v||0)).toLocaleString("fr-FR")}
 function orderShippingCost(o){if(o.mode==="SEA")return (parseFloat(o.cbm)||0)*getSeaPricePerCbm();if(["AIR","EXP"].includes(o.mode))return (parseFloat(o.kg)||0)*getKgPrice(o.mode);return 0}
 function orderCode(o){return o.orderCode||`CMD-${String(o.id||"").slice(-6).toUpperCase()}`}
 function orderPhoto(o){ return o.photoUrl?`<img class="order-thumb" src="${orderEsc(o.photoUrl)}" alt="Photo de ${orderEsc(o.name)}" onclick="openPhotoViewer(['${orderEsc(o.photoUrl)}'],0,event)">`:`<div class="order-thumb order-no-photo">📦</div>`; }
-function orderCardHtml(o){let due=Math.max(0,(+o.price||0)-(+o.paid||0)),alertMessages=[];if(hasDepotAlert(o))alertMessages.push(!o.depotDate?'Arrivée au dépôt en retard (7 jours)':'Commande au dépôt depuis 7 jours');if(hasRefAlert(o))alertMessages.push('Numéro de suivi manquant depuis 2 jours');let alert=alertMessages.join(' · ');let qty=o.mode==="SEA"?parseFloat(o.cbm)||0:parseFloat(o.kg)||0,unit=o.mode==="SEA"?"CBM":"kg",shipping=orderShippingCost(o);return `<article class="order-card ${alert?'order-alert':''}">${orderPhoto(o)}<div class="order-main"><div class="order-title-row"><div><div class="order-name-block"><div class="order-name-line"><h3>${orderEsc(o.name||'Sans nom')}</h3><span class="order-tracking-number">${orderEsc(o.tracking||'Suivi manquant')}</span></div><div class="order-tracking"><b>${orderEsc(orderCode(o))}</b> · ${orderEsc(o.mode||'')}</div></div></div><span class="order-state ${o.transitDate?'state-transit':'state-depot'}">${o.transitDate?'EN TRANSIT':'AU DÉPÔT'}</span></div>${o.detail?`<p class="order-detail">${orderEsc(o.detail)}</p>`:''}<div class="order-meta"><span>${qty?`${orderEsc(qty)} ${unit}`:'Quantité à renseigner'}</span><span>Commande ${orderEsc(o.orderDate||'—')}</span><span>Dépôt ${orderEsc(o.depotDate||'—')}</span>${o.transitDate?`<span>Transit ${orderEsc(o.transitDate)}</span>`:''}</div><div class="order-payline"><span>Commande : payé <b>${orderMoney(o.paid)}</b> / ${orderMoney(o.price)}</span><b class="${due?'due-money':''}">${due?`Solde ${orderMoney(due)}`:'Soldé'}</b></div><div class="order-shipping-cost">Transport estimé (${o.mode==="SEA"?"tarif CBM":"tarif au poids"}) : <b>${formatAr(shipping)}</b></div>${alert?`<div class="order-alert-text">⚠ ${alert}</div>`:''}<div class="order-actions">${!o.transitDate?`<button class="transit-button" onclick="setOrderTransit('${o.id}')">Passer en transit ↗</button>`:''}${due?`<button class="secondary" onclick="addOrderPayment('${o.id}')">＋ Paiement</button>`:''}<button class="secondary" onclick="editOrder('${o.id}')">Modifier</button><button class="order-delete" onclick="deleteOrder('${o.id}')">Supprimer</button></div></div></article>`}
-function orderGridCardHtml(o){
- const qty=o.mode==="SEA"?(parseFloat(o.cbm)||0):(parseFloat(o.kg)||0),unit=o.mode==="SEA"?"CBM":"kg",shipping=orderShippingCost(o),alert=hasDepotAlert(o)||hasRefAlert(o);
- const photo=o.photoUrl?`<img class="grid-order-photo" src="${orderEsc(o.photoUrl)}" alt="Colis">`:`<div class="grid-order-photo grid-order-no-photo">📦</div>`;
- return `<button type="button" class="order-grid-card ${alert?'order-alert':''}" onclick="openOrderQuickView('${orderEsc(o.id)}')"><span class="grid-order-image">${photo}<span class="grid-order-state ${o.transitDate?'grid-transit':'grid-depot'}">${o.transitDate?'Transit':'Dépôt'}</span></span><span class="grid-order-code">${orderEsc(orderCode(o))}</span><span class="grid-order-meta">${qty?`${orderEsc(qty)} ${unit}`:'—'} · ${orderEsc(o.mode||'')}</span><span class="grid-order-cost">${formatAr(shipping)}</span></button>`;
-}
+function orderCardHtml(o){let due=Math.max(0,(+o.price||0)-(+o.paid||0)),alertMessages=[];if(hasDepotAlert(o))alertMessages.push(!o.depotDate?'Arrivée au dépôt en retard (7 jours)':'Commande au dépôt depuis 7 jours');if(hasRefAlert(o))alertMessages.push('Numéro de suivi manquant depuis 2 jours');let alert=alertMessages.join(' · ');if(orderViewStyle!=="cards"){let qty=o.mode==="SEA"?parseFloat(o.cbm)||0:parseFloat(o.kg)||0,unit=o.mode==="SEA"?"CBM":"kg",shipping=orderShippingCost(o);return `<article class="order-card ${alert?'order-alert':''}">${orderPhoto(o)}<div class="order-main"><div class="order-title-row"><div><div class="order-name-block"><div class="order-name-line"><h3>${orderEsc(o.name||'Sans nom')}</h3><span class="order-tracking-number">${orderEsc(o.tracking||'Suivi manquant')}</span></div><div class="order-tracking"><b>${orderEsc(orderCode(o))}</b> · ${orderEsc(o.mode||'')}</div></div></div><span class="order-state ${o.transitDate?'state-transit':'state-depot'}">${o.transitDate?'EN TRANSIT':'AU DÉPÔT'}</span></div>${o.detail?`<p class="order-detail">${orderEsc(o.detail)}</p>`:''}<div class="order-meta"><span>${qty?`${orderEsc(qty)} ${unit}`:'Quantité à renseigner'}</span><span>Commande ${orderEsc(o.orderDate||'—')}</span><span>Dépôt ${orderEsc(o.depotDate||'—')}</span>${o.transitDate?`<span>Transit ${orderEsc(o.transitDate)}</span>`:''}</div><div class="order-payline"><span>Commande : payé <b>${orderMoney(o.paid)}</b> / ${orderMoney(o.price)}</span><b class="${due?'due-money':''}">${due?`Solde ${orderMoney(due)}`:'Soldé'}</b></div><div class="order-shipping-cost">Transport estimé (${o.mode==="SEA"?"tarif CBM":"tarif au poids"}) : <b>${formatAr(shipping)}</b></div>${alert?`<div class="order-alert-text">⚠ ${alert}</div>`:''}<div class="order-actions">${!o.transitDate?`<button class="transit-button" onclick="setOrderTransit('${o.id}')">Passer en transit ↗</button>`:''}${due?`<button class="secondary" onclick="addOrderPayment('${o.id}')">＋ Paiement</button>`:''}<button class="secondary" onclick="editOrder('${o.id}')">Modifier</button><button class="order-delete" onclick="deleteOrder('${o.id}')">Supprimer</button></div></div></article>`}return `<article class="order-card order-compact-card ${alert?'order-alert':''}" role="button" tabindex="0" onclick="openOrderDetails('${o.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openOrderDetails('${o.id}')} ">${orderPhoto(o)}<div class="order-main"><div class="order-name-line"><h3>${orderEsc(o.name||'Sans nom')}</h3></div><div class="order-tracking-number">${orderEsc(o.tracking||'Suivi manquant')}</div><div class="order-card-price">${orderMoney(o.price)}</div>${alert?`<div class="order-alert-text">⚠ ${alert}</div>`:''}</div></article>`}
+window.openOrderDetails=function(id){let o=allOrders[id];if(!o)return;let due=Math.max(0,(+o.price||0)-(+o.paid||0)),shipping=orderShippingCost(o),measure=o.mode==="SEA"?`${orderEsc(o.cbm||"—")} CBM`:`${orderEsc(o.kg||"—")} kg`;document.getElementById("orderDetailsTitle").textContent=o.name||"Commande";document.getElementById("orderDetailsContent").innerHTML=`<div class="order-detail-photo">${o.photoUrl?`<img src="${orderEsc(o.photoUrl)}" alt="Photo commande">`:`<div class="order-detail-no-photo">📦</div>`}</div><div class="order-detail-highlight"><span>Numéro de suivi</span><b>${orderEsc(o.tracking||"Non renseigné")}</b></div><div class="order-detail-grid"><div><span>Prix</span><b>${orderMoney(o.price)}</b></div><div><span>Mode d’envoi</span><b>${orderEsc(o.mode||"—")}</b></div><div><span>Quantité / volume</span><b>${measure}</b></div><div><span>Transport estimé</span><b>${formatAr(shipping)}</b></div><div><span>Montant payé</span><b>${orderMoney(o.paid)}</b></div><div><span>Reste à payer</span><b class="${due?'due-money':''}">${orderMoney(due)}</b></div><div><span>Date de commande</span><b>${orderEsc(o.orderDate||"—")}</b></div><div><span>Arrivée au dépôt</span><b>${orderEsc(o.depotDate||"—")}</b></div><div><span>Départ en transit</span><b>${orderEsc(o.transitDate||"—")}</b></div><div><span>Statut</span><b>${o.transitDate?"En transit":"Au dépôt"}</b></div></div>${o.detail?`<div class="order-detail-description"><span>Détail</span><p>${orderEsc(o.detail)}</p></div>`:""}<div class="order-detail-actions">${!o.transitDate?`<button class="transit-button" onclick="setOrderTransit('${id}');closeOrderDetails()">Passer en transit ↗</button>`:""}${due?`<button class="secondary" onclick="addOrderPayment('${id}');closeOrderDetails()">＋ Paiement</button>`:""}<button class="secondary" onclick="closeOrderDetails();editOrder('${id}')">Modifier</button><button class="order-delete" onclick="closeOrderDetails();deleteOrder('${id}')">Supprimer</button></div>`;document.getElementById("orderDetailsModal").classList.add("show")};
+window.closeOrderDetails=function(){document.getElementById("orderDetailsModal")?.classList.remove("show")};
 function renderOrders(){
  const list=document.getElementById("ordersList"); if(!list)return;
  const orders=visibleOrders();
@@ -4330,15 +4346,12 @@ function renderOrders(){
  let filtered=orders.filter(o=>(!q||`${o.name||""} ${o.tracking||""}`.toLowerCase().includes(q))&&(!mode||o.mode===mode)&&(!status||(status==="pay"?(+o.price||0)>(+o.paid||0):orderStatus(o)===status))&&(!orderAlertFilter||(orderAlertFilter==="ref"?hasRefAlert(o):hasDepotAlert(o))));
  const sortBy=document.getElementById("orderSortFilter").value;filtered.sort((a,b)=>{let aa=orderIsLate(a,a.depotDate||a.orderDate)?1:0,bb=orderIsLate(b,b.depotDate||b.orderDate)?1:0;if(sortBy==="mode"){let order={SEA:0,AIR:1,EXP:2};return (order[a.mode]??9)-(order[b.mode]??9)||bb-aa||(a.orderDate||"").localeCompare(b.orderDate||"")}return bb-aa||(a.orderDate||"").localeCompare(b.orderDate||"")});
  document.getElementById("ordersCount").textContent=`${filtered.length} commande(s)`;document.getElementById("clearOrderAlertBtn").style.display=orderAlertFilter?"inline-flex":"none"; document.getElementById("ordersListTitle").textContent=orderAlertFilter==="ref"?"Alertes REF · suivi manquant":orderAlertFilter==="dep"?"Alertes DEP · dépôt":status==="depot"?"Au dépôt":status==="transit"?"En transit":status==="pay"?"À payer":"Toutes les commandes";
- list.innerHTML=filtered.length?`<div class="order-results ${orderViewStyle}">${filtered.map(orderViewStyle==="cards"?orderGridCardHtml:orderCardHtml).join("")}</div>`:'<div class="orders-empty">Aucune commande pour ces filtres.</div>';
+ list.innerHTML=filtered.length?`<div class="order-results ${orderViewStyle}">${filtered.map(orderCardHtml).join("")}</div>`:'<div class="orders-empty">Aucune commande pour ces filtres.</div>';
  let dmode=document.getElementById("dispatchModeFilter").value;
  let dispatched=orders.filter(o=>(dispatchStatus==="transit"?!!o.transitDate:!o.transitDate)&&(!dmode||o.mode===dmode)&&(!selectedOrderDate||!o.transitDate||o.transitDate===selectedOrderDate));
- document.getElementById("dispatchListTitle").textContent=dispatchStatus==="transit"?"En transit":"Au dépôt";document.getElementById("dispatchCount").textContent=`${dispatched.length} commande(s)`;document.getElementById("dispatchList").innerHTML=dispatched.length?`<div class="order-results ${orderViewStyle}">${dispatched.map(orderViewStyle==="cards"?orderGridCardHtml:orderCardHtml).join("")}</div>`:'<div class="orders-empty">Aucune commande dans ce groupe.</div>';
+ document.getElementById("dispatchListTitle").textContent=dispatchStatus==="transit"?"En transit":"Au dépôt";document.getElementById("dispatchCount").textContent=`${dispatched.length} commande(s)`;document.getElementById("dispatchList").innerHTML=dispatched.length?`<div class="order-results ${orderViewStyle}">${dispatched.map(orderCardHtml).join("")}</div>`:'<div class="orders-empty">Aucune commande dans ce groupe.</div>';
  renderOrderCalendar(orders);
 }
-window.toggleOrderFilters=function(force){const panel=document.getElementById("orderFiltersPanel"),btn=document.getElementById("orderFilterToggle");if(!panel||!btn)return;const show=typeof force==="boolean"?force:panel.hidden;panel.hidden=!show;btn.classList.toggle("active",show);btn.setAttribute("aria-expanded",String(show));btn.querySelector("span").textContent=show?"⌃":"⌄"};
-window.openOrderQuickView=function(id){const o=allOrders[id];if(!o)return;const due=Math.max(0,(+o.price||0)-(+o.paid||0)),qty=o.mode==="SEA"?(parseFloat(o.cbm)||0):(parseFloat(o.kg)||0),unit=o.mode==="SEA"?"CBM":"kg";const photo=o.photoUrl?`<img class="quick-order-photo" src="${orderEsc(o.photoUrl)}" alt="Photo du colis">`:`<div class="quick-order-photo grid-order-no-photo">📦</div>`;document.getElementById("orderQuickContent").innerHTML=`${photo}<div class="quick-order-heading"><b>${orderEsc(o.name||'Sans nom')}</b><span class="order-state ${o.transitDate?'state-transit':'state-depot'}">${o.transitDate?'EN TRANSIT':'AU DÉPÔT'}</span></div><p class="quick-order-code">${orderEsc(orderCode(o))} · ${orderEsc(o.mode||'')}</p>${o.tracking?`<p class="quick-order-line">Suivi : <b>${orderEsc(o.tracking)}</b></p>`:''}${o.detail?`<p class="quick-order-line">${orderEsc(o.detail)}</p>`:''}<div class="quick-order-facts"><span>${qty?`${orderEsc(qty)} ${unit}`:'Mesure non renseignée'}</span><span>Commande : ${orderEsc(o.orderDate||'—')}</span><span>Dépôt : ${orderEsc(o.depotDate||'—')}</span>${o.transitDate?`<span>Transit : ${orderEsc(o.transitDate)}</span>`:''}</div><div class="quick-order-payment">Payé ${orderMoney(o.paid)} / ${orderMoney(o.price)}<b>${due?`Solde ${orderMoney(due)}`:'Soldé'}</b></div><div class="quick-order-shipping">Transport estimé : <b>${formatAr(orderShippingCost(o))}</b></div>${hasDepotAlert(o)||hasRefAlert(o)?'<p class="order-alert-text">⚠ Une alerte nécessite ton attention.</p>':''}<div class="quick-order-actions">${!o.transitDate?`<button class="transit-button" onclick="closeOrderQuickView();setOrderTransit('${orderEsc(id)}')">Passer en transit ↗</button>`:''}${due?`<button class="secondary" onclick="closeOrderQuickView();addOrderPayment('${orderEsc(id)}')">＋ Paiement</button>`:''}<button class="secondary" onclick="closeOrderQuickView();editOrder('${orderEsc(id)}')">Modifier</button><button class="order-delete" onclick="closeOrderQuickView();deleteOrder('${orderEsc(id)}')">Supprimer</button></div>`;document.getElementById("orderQuickModal").classList.add("show")};
-window.closeOrderQuickView=function(){document.getElementById("orderQuickModal").classList.remove("show")};
 window.setOrderViewStyle=function(style){orderViewStyle=style;document.querySelectorAll(".order-view-switch button").forEach(btn=>btn.classList.toggle("active",btn.dataset.view===style));renderOrders()};
 window.setDispatchStatus=function(status){dispatchStatus=status;document.getElementById("dispatchDepotBtn").classList.toggle("active",status==="depot");document.getElementById("dispatchTransitBtn").classList.toggle("active",status==="transit");renderOrders()};
 window.showOrderAlerts=function(kind){orderAlertFilter=kind;document.getElementById("orderSearch").value="";document.getElementById("orderModeFilter").value="";document.getElementById("orderStatusFilter").value="";switchOrdersView("orders");openTabById("commandes");renderOrders()};
@@ -4428,166 +4441,31 @@ body{background:#f2f4f6!important;color:#172b43!important;font-family:Inter,"Seg
 <style>
 .order-results.order-cards{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));align-items:stretch}.order-results.order-cards .order-card{display:flex!important;flex-direction:column!important;gap:12px!important;min-width:0}.order-results.order-cards .order-thumb{width:100%!important;height:155px!important;object-fit:cover;border-radius:11px!important}.order-results.order-cards .order-no-photo{min-height:105px}.order-results.order-cards .order-main{width:100%;display:flex;flex-direction:column}.order-results.order-cards .order-title-row{align-items:center}.order-results.order-cards .order-name-line{flex-direction:row;align-items:baseline}.order-view-switch button{cursor:pointer!important}.order-view-switch button.active{outline:2px solid #ed7838!important;outline-offset:1px;box-shadow:0 3px 10px #10243d20!important}
 </style>
-
 <style>
-/* KIAH Import — mise à jour cartes compactes + filtres repliables */
-.orders-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
-.orders-search-row input{height:48px;margin:0;background:#fbfcfd!important;border:1px solid #dfe6ec!important;border-radius:13px!important}
-.order-filter-toggle{width:auto!important;min-width:112px;height:48px;padding:0 15px!important;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff!important;border:1px solid #dfe6ec!important;border-radius:13px!important;color:#10243d!important;white-space:nowrap}
-.order-filter-toggle.active{border-color:#ed7838!important;background:#fff8f3!important;color:#b84e1e!important}
-.order-filters-panel{margin-top:12px;padding:12px;border:1px solid #e5eaf0;border-radius:14px;background:#f8fafc}
-.order-filters-panel[hidden]{display:none!important}
-.order-filters-panel .orders-toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}
-.order-filters-panel .order-mode-counts{margin-top:10px}
-.order-results.order-cards{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;align-items:stretch}
-.order-grid-card{display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px;width:100%!important;min-width:0;padding:5px!important;border:1px solid #e0e6ec!important;border-radius:12px!important;background:#fff!important;color:#10243d!important;text-align:left;box-shadow:0 4px 12px rgba(16,36,61,.06)!important;overflow:hidden}
-.order-grid-card.order-alert{border-color:#efc99f!important;background:#fffaf4!important}
-.grid-order-image{display:block;position:relative;width:100%;aspect-ratio:1.12/1;overflow:hidden;border-radius:8px;background:#eef2f5}
-.grid-order-photo{display:block;width:100%;height:100%;object-fit:cover}
-.grid-order-no-photo{display:grid;place-items:center;font-size:clamp(20px,5vw,34px);background:linear-gradient(135deg,#edf2f6,#e4eaf0)}
-.grid-order-state{position:absolute;left:3px;top:3px;max-width:calc(100% - 6px);padding:3px 5px;border-radius:5px;font-size:clamp(7px,1.6vw,10px);font-weight:950;line-height:1.2;white-space:nowrap}
-.grid-transit{background:#1684d8;color:white}.grid-depot{background:#ed8a19;color:white}
-.grid-order-code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(8px,1.9vw,12px);font-weight:950;letter-spacing:-.2px}
-.grid-order-meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#65758a;font-size:clamp(7px,1.65vw,10px);font-weight:700}
-.grid-order-cost{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e76620;font-size:clamp(8px,1.85vw,12px);font-weight:950}
-.order-quick-form{width:min(500px,100%)!important}
-.quick-order-photo{width:100%;max-height:190px;object-fit:cover;border-radius:13px;background:#edf2f6}
-.quick-order-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px;color:#10243d;font-size:18px}
-.quick-order-code,.quick-order-line{color:#68788b;font-size:13px;line-height:1.5}
-.quick-order-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;padding:12px;background:#f4f7fa;border-radius:12px;color:#53657a;font-size:12px}
-.quick-order-payment,.quick-order-shipping{display:flex;justify-content:space-between;gap:8px;margin-top:9px;color:#445469;font-size:13px}
-.quick-order-shipping{color:#286044}.quick-order-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-.quick-order-actions button{width:100%!important;padding:10px 8px!important;font-size:12px!important}
-@media(max-width:700px){
- .orders-search-row{grid-template-columns:minmax(0,1fr) auto;gap:7px}
- .order-filter-toggle{min-width:92px;padding:0 9px!important;font-size:12px!important;gap:6px}
- .order-filters-panel{padding:9px}
- .order-filters-panel .orders-toolbar{grid-template-columns:1fr 1fr!important}
- .order-filters-panel .orders-toolbar select{min-width:0;font-size:11px!important;padding:9px 7px!important}
- .order-results.order-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
- .order-grid-card{padding:4px!important;border-radius:9px!important;gap:4px}
- .grid-order-image{aspect-ratio:1/1}
- .grid-order-state{left:2px;top:2px;padding:2px 3px;font-size:7px}
- .grid-order-code{font-size:8px;letter-spacing:-.35px}
- .grid-order-meta{font-size:7px}
- .grid-order-cost{font-size:8px}
-}
-@media(max-width:360px){.order-results.order-cards{gap:4px!important}.order-grid-card{padding:3px!important}.grid-order-code{font-size:7px}}
+
+/* Cartes compactes KIAH : détails accessibles au toucher */
+.order-results.order-cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:12px!important}
+.order-results.order-cards .order-compact-card{display:flex!important;flex-direction:column!important;gap:9px!important;padding:10px!important;cursor:pointer;min-width:0;transition:transform .16s ease,box-shadow .16s ease}
+.order-results.order-cards .order-compact-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(16,36,61,.10)!important}
+.order-results.order-cards .order-compact-card .order-thumb{width:100%!important;height:145px!important;object-fit:cover!important;border-radius:10px!important}
+.order-results.order-cards .order-compact-card .order-no-photo{min-height:100px;display:grid;place-items:center}
+.order-compact-card .order-main{width:100%;display:flex;flex-direction:column;gap:5px}
+.order-compact-card .order-name-line h3{font-size:14px!important;line-height:1.3;margin:0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.order-compact-card .order-tracking-number{font-size:11px!important;color:#66758a!important;overflow-wrap:anywhere}
+.order-card-price{font-size:15px;font-weight:950;color:#ed7838;margin-top:2px}
+.order-compact-card .order-alert-text{font-size:10px;margin-top:3px}
+.order-detail-modal{display:none;position:fixed;inset:0;z-index:150;background:rgba(7,20,35,.62);padding:16px;align-items:center;justify-content:center}
+.order-detail-modal.show{display:flex}
+.order-detail-panel{width:min(620px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:20px;padding:20px;box-shadow:0 25px 80px rgba(0,0,0,.28);color:#172b43}
+.order-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.order-detail-head h2{margin:4px 0;color:#10243d}
+.order-detail-photo img,.order-detail-no-photo{width:100%;height:190px;object-fit:contain;background:#f4f6f8;border-radius:14px;display:grid;place-items:center}.order-detail-no-photo{font-size:42px}
+.order-detail-highlight{display:flex;flex-direction:column;gap:5px;padding:12px 14px;margin:12px 0;border-radius:12px;background:#f4f7fa}.order-detail-highlight span,.order-detail-grid span,.order-detail-description>span{font-size:10px;color:#738196;font-weight:750}.order-detail-highlight b{font-size:14px;overflow-wrap:anywhere;color:#10243d}
+.order-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.order-detail-grid>div{display:flex;flex-direction:column;gap:5px;padding:11px;border:1px solid #e8edf2;border-radius:11px;min-width:0}.order-detail-grid b{font-size:12px;color:#10243d;overflow-wrap:anywhere}
+.order-detail-description{padding:12px 2px}.order-detail-description p{margin:6px 0;color:#34445a;font-size:13px;white-space:pre-wrap}.order-detail-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #e8edf2}.order-detail-actions button{width:auto!important;flex:1;min-width:105px}
+@media(max-width:700px){.order-results.order-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}.order-results.order-cards .order-compact-card{padding:6px!important;gap:6px!important;border-radius:11px!important}.order-results.order-cards .order-compact-card .order-thumb{height:auto!important;aspect-ratio:1/1!important}.order-results.order-cards .order-compact-card .order-no-photo{min-height:0;aspect-ratio:1/1}.order-compact-card .order-name-line h3{font-size:10px!important;line-height:1.2}.order-compact-card .order-tracking-number{font-size:9px!important;line-height:1.2}.order-card-price{font-size:10px;margin-top:1px}.order-compact-card .order-alert-text{font-size:8px;padding:4px}.order-detail-panel{padding:14px;border-radius:16px}.order-detail-photo img,.order-detail-no-photo{height:150px}.order-detail-grid{gap:7px}.order-detail-grid>div{padding:9px}.order-detail-grid b{font-size:11px}}
+@media(max-width:360px){.order-results.order-cards{gap:5px!important}.order-results.order-cards .order-compact-card{padding:5px!important}.order-compact-card .order-name-line h3{font-size:9px!important}.order-compact-card .order-tracking-number{font-size:8px!important}.order-card-price{font-size:9px}}
+
 </style>
-
-
-<style id="kiah-final-four-column-cards-fix">
-/* KIAH IMPORT — FIX: la classe réellement générée par JS est .order-results.cards */
-.order-results.cards{
-  display:grid !important;
-  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
-  gap:8px !important;
-  align-items:stretch !important;
-  width:100% !important;
-}
-.order-results.cards > .order-grid-card{
-  display:flex !important;
-  flex-direction:column !important;
-  align-items:stretch !important;
-  justify-content:flex-start !important;
-  gap:5px !important;
-  width:100% !important;
-  min-width:0 !important;
-  margin:0 !important;
-  padding:5px !important;
-  border:1px solid #e0e6ec !important;
-  border-radius:11px !important;
-  background:#fff !important;
-  color:#10243d !important;
-  text-align:left !important;
-  box-shadow:0 4px 12px rgba(16,36,61,.06) !important;
-  overflow:hidden !important;
-  white-space:normal !important;
-}
-.order-results.cards > .order-grid-card.order-alert{
-  border-color:#efc99f !important;
-  background:#fffaf4 !important;
-}
-.order-results.cards .grid-order-image{
-  display:block !important;
-  position:relative !important;
-  width:100% !important;
-  aspect-ratio:1 / 1 !important;
-  min-height:0 !important;
-  overflow:hidden !important;
-  border-radius:8px !important;
-  background:#eef2f5 !important;
-}
-.order-results.cards .grid-order-photo{
-  display:block !important;
-  width:100% !important;
-  height:100% !important;
-  object-fit:cover !important;
-}
-.order-results.cards .grid-order-no-photo{
-  display:grid !important;
-  place-items:center !important;
-  font-size:clamp(18px,4vw,30px) !important;
-  background:linear-gradient(135deg,#edf2f6,#e4eaf0) !important;
-}
-.order-results.cards .grid-order-state{
-  position:absolute !important;
-  top:3px !important;
-  left:3px !important;
-  max-width:calc(100% - 6px) !important;
-  padding:3px 4px !important;
-  border-radius:5px !important;
-  font-size:clamp(6px,1.5vw,9px) !important;
-  font-weight:900 !important;
-  line-height:1.15 !important;
-  white-space:nowrap !important;
-}
-.order-results.cards .grid-transit{background:#1684d8 !important;color:#fff !important}
-.order-results.cards .grid-depot{background:#ed8a19 !important;color:#fff !important}
-.order-results.cards .grid-order-code,
-.order-results.cards .grid-order-meta,
-.order-results.cards .grid-order-cost{
-  display:block !important;
-  min-width:0 !important;
-  overflow:hidden !important;
-  text-overflow:ellipsis !important;
-  white-space:nowrap !important;
-}
-.order-results.cards .grid-order-code{
-  font-size:clamp(7px,1.8vw,11px) !important;
-  line-height:1.2 !important;
-  font-weight:950 !important;
-}
-.order-results.cards .grid-order-meta{
-  color:#65758a !important;
-  font-size:clamp(6px,1.55vw,9px) !important;
-  line-height:1.2 !important;
-  font-weight:700 !important;
-}
-.order-results.cards .grid-order-cost{
-  color:#e76620 !important;
-  font-size:clamp(7px,1.7vw,10px) !important;
-  line-height:1.2 !important;
-  font-weight:950 !important;
-}
-@media(max-width:700px){
-  .order-results.cards{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:6px !important}
-  .order-results.cards > .order-grid-card{padding:4px !important;gap:4px !important;border-radius:9px !important}
-  .order-results.cards .grid-order-image{aspect-ratio:1 / 1 !important}
-  .order-results.cards .grid-order-state{top:2px !important;left:2px !important;padding:2px 3px !important;font-size:6px !important}
-  .order-results.cards .grid-order-code{font-size:8px !important;letter-spacing:-.3px !important}
-  .order-results.cards .grid-order-meta{font-size:7px !important}
-  .order-results.cards .grid-order-cost{font-size:8px !important}
-}
-@media(max-width:360px){
-  .order-results.cards{gap:4px !important}
-  .order-results.cards > .order-grid-card{padding:3px !important}
-  .order-results.cards .grid-order-code{font-size:7px !important}
-  .order-results.cards .grid-order-meta{font-size:6px !important}
-  .order-results.cards .grid-order-cost{font-size:7px !important}
-}
-</style>
-
 </body>
 </html>
 
