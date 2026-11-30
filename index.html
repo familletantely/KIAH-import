@@ -4466,6 +4466,52 @@ body{background:#f2f4f6!important;color:#172b43!important;font-family:Inter,"Seg
 @media(max-width:360px){.order-results.order-cards{gap:5px!important}.order-results.order-cards .order-compact-card{padding:5px!important}.order-compact-card .order-name-line h3{font-size:9px!important}.order-compact-card .order-tracking-number{font-size:8px!important}.order-card-price{font-size:9px}}
 
 </style>
+
+<style id="kiah-mobile-orders-fix">
+/* Correctif mobile : filtres visibles et vraie grille de 4 cartes */
+#commandes .orders-toolbar{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  gap:10px !important;
+  visibility:visible !important;
+  opacity:1 !important;
+}
+#commandes .orders-toolbar #orderSearch{grid-column:1 / -1 !important;width:100% !important;}
+#commandes .orders-toolbar select{display:block !important;min-width:0 !important;width:100% !important;}
+#commandes .order-mode-counts{display:flex !important;visibility:visible !important;}
+#commandes .order-results.order-cards{
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:7px !important;
+  width:100% !important;
+}
+#commandes .order-results.order-cards .order-compact-card{
+  display:flex !important;flex-direction:column !important;align-items:stretch !important;
+  width:100% !important;min-width:0 !important;max-width:none !important;
+  padding:6px !important;gap:6px !important;box-sizing:border-box !important;
+}
+#commandes .order-results.order-cards .order-compact-card .order-thumb{
+  display:block !important;width:100% !important;height:auto !important;
+  aspect-ratio:1 / 1 !important;object-fit:cover !important;
+}
+#commandes .order-results.order-cards .order-compact-card .order-main{width:100% !important;min-width:0 !important;}
+#commandes .order-results.order-cards .order-compact-card .order-name-line{display:block !important;}
+#commandes .order-results.order-cards .order-compact-card .order-name-line h3{
+  font-size:10px !important;line-height:1.2 !important;overflow-wrap:anywhere !important;
+}
+#commandes .order-results.order-cards .order-compact-card .order-tracking-number{
+  display:block !important;font-size:9px !important;line-height:1.2 !important;overflow-wrap:anywhere !important;
+}
+#commandes .order-results.order-cards .order-card-price{font-size:10px !important;}
+@media(max-width:360px){
+  #commandes .order-results.order-cards{gap:5px !important;}
+  #commandes .order-results.order-cards .order-compact-card{padding:4px !important;}
+}
+@media(min-width:701px){
+  #commandes .order-results.order-cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr)) !important;}
+}
+</style>
+
 </body>
 </html>
 
